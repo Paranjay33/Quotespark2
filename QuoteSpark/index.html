@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>QuoteSpark ✨</title>
+
+<style>
+
+body{
+font-family: "Segoe UI", sans-serif;
+background: radial-gradient(circle at top,#1f1c2c,#000000);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+color:white;
+}
+
+.chat-container{
+width:420px;
+height:640px;
+background:rgba(25,25,25,0.85);
+backdrop-filter: blur(12px);
+border-radius:20px;
+box-shadow:0 0 25px rgba(255,79,163,0.4);
+display:flex;
+flex-direction:column;
+overflow:hidden;
+border:1px solid rgba(255,79,163,0.3);
+}
+
+.chat-header{
+background:linear-gradient(90deg,#ff4fa3,#ff7ac6);
+padding:18px;
+text-align:center;
+font-size:22px;
+font-weight:bold;
+letter-spacing:1px;
+box-shadow:0 0 15px rgba(255,79,163,0.8);
+}
+
+.chat-messages{
+flex:1;
+padding:20px;
+overflow-y:auto;
+display:flex;
+flex-direction:column;
+gap:12px;
+}
+
+.message{
+max-width:75%;
+padding:12px 16px;
+border-radius:18px;
+font-size:14px;
+animation:fadeIn 0.3s ease;
+}
+
+.user{
+background:#ff4fa3;
+align-self:flex-end;
+border-bottom-right-radius:4px;
+box-shadow:0 0 8px rgba(255,79,163,0.8);
+}
+
+.bot{
+background:#2a2a2a;
+border-bottom-left-radius:4px;
+box-shadow:0 0 8px rgba(255,255,255,0.1);
+}
+
+.bot-row{
+display:flex;
+align-items:flex-start;
+gap:8px;
+}
+
+.bot-avatar{
+width:30px;
+height:30px;
+border-radius:50%;
+background:#ff4fa3;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:16px;
+box-shadow:0 0 10px rgba(255,79,163,0.9);
+}
+
+.chat-input{
+display:flex;
+padding:12px;
+gap:10px;
+background:#111;
+border-top:1px solid rgba(255,255,255,0.1);
+}
+
+.chat-input input{
+flex:1;
+padding:12px;
+border:none;
+border-radius:12px;
+background:#1e1e1e;
+color:white;
+outline:none;
+font-size:14px;
+}
+
+.chat-input button{
+background:linear-gradient(90deg,#ff4fa3,#ff7ac6);
+border:none;
+color:white;
+padding:12px 18px;
+border-radius:12px;
+cursor:pointer;
+font-weight:bold;
+transition:0.2s;
+}
+
+.chat-input button:hover{
+transform:scale(1.05);
+box-shadow:0 0 12px rgba(255,79,163,0.8);
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(10px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="chat-container">
+
+<div class="chat-header">
+QuoteSpark ✨
+</div>
+
+<div id="messages" class="chat-messages"></div>
+
+<div class="chat-input">
+<input id="msg" placeholder="Ask for a quote..." onkeypress="handleKey(event)">
+<button onclick="send()">Send</button>
+</div>
+
+</div>
+
+<script>
+
+function addUserMessage(text){
+let div=document.createElement("div")
+div.className="message user"
+div.innerText=text
+messages.appendChild(div)
+scrollDown()
+}
+
+function addBotMessage(text){
+let row=document.createElement("div")
+row.className="bot-row"
+
+let avatar=document.createElement("div")
+avatar.className="bot-avatar"
+avatar.innerText="✨"
+
+let msg=document.createElement("div")
+msg.className="message bot"
+msg.innerText=text
+
+row.appendChild(avatar)
+row.appendChild(msg)
+
+messages.appendChild(row)
+scrollDown()
+}
+
+function scrollDown(){
+messages.scrollTop=messages.scrollHeight
+}
+
+function send(){
+
+let input=document.getElementById("msg")
+let text=input.value
+
+if(text.trim()=="") return
+
+addUserMessage(text)
+
+input.value=""
+
+fetch("http://localhost:5005/webhooks/rest/webhook",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+sender:"user",
+message:text
+})
+})
+
+.then(r=>r.json())
+.then(data=>{
+data.forEach(e=>{
+addBotMessage(e.text)
+})
+})
+
+}
+
+function handleKey(e){
+if(e.key==="Enter"){
+send()
+}
+}
+
+</script>
+
+</body>
+</html>

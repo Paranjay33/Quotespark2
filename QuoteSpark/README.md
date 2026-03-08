@@ -1,139 +1,207 @@
-# Sara - the Rasa Demo Bot
+# QuoteSpark ✨ – AI Quote Recommendation Chatbot
 
-## :surfer: Introduction
-The purpose of this repo is to showcase a contextual AI assistant built with the open source Rasa framework.
+## Introduction
 
-Sara is an alpha version and lives in our docs, 
-helping developers getting started with our open source tools. It supports the following user goals:
+QuoteSpark is a conversational AI chatbot built using the **Rasa framework** that provides inspirational and motivational quotes through natural language conversations.
 
-- Understanding the Rasa framework
-- Getting started with Rasa
-- Answering some FAQs around Rasa
-- Directing technical questions to specific documentation
-- Subscribing to the Rasa newsletter
-- Requesting a call with Rasa's sales team
-- Handling basic chitchat
+The chatbot understands user queries using **Natural Language Understanding (NLU)** and responds with meaningful quotes selected randomly from a curated quote collection.
 
-You can find planned enhancements for Sara in the
-[Project Board](https://github.com/RasaHQ/rasa-demo/projects/1)
+QuoteSpark can be accessed through a **web-based chat interface** that communicates with the Rasa backend using a **REST API**.
 
-## 👷‍ Installation
+The goal of this project is to demonstrate the implementation of a **conversational recommendation system** using Rasa and a custom action server.
 
-To install Sara, please clone the repo and run:
+---
 
-```sh
-cd rasa-demo
-make install
+## Features
+
+- Conversational chatbot built with **Rasa**
+- Natural Language Understanding for intent detection
+- Random quote recommendation using custom Python actions
+- Multiple conversation intents:
+  - Greeting
+  - Quote requests
+  - Motivation
+  - Goodbye
+- Interactive **web-based chatbot interface**
+- REST API communication between frontend and backend
+- Modular chatbot architecture
+
+---
+
+## Technologies Used
+
+- Python
+- Rasa Framework
+- Rasa NLU
+- HTML
+- CSS
+- JavaScript
+- REST API
+
+---
+
+## Project Architecture
+
+User Input  
+↓  
+Web Interface (`index.html`)  
+↓  
+REST API Request  
+↓  
+Rasa NLU (Intent Detection)  
+↓  
+Dialogue Manager (Stories)  
+↓  
+Custom Action (`action_give_quote`)  
+↓  
+Random Quote Response  
+↓  
+Displayed in Chat Interface  
+
+---
+
+## Project Structure
+
+```
+QuoteSpark
+│
+├── actions/                # Custom Python actions
+│   └── actions.py
+│
+├── data/                   # NLU training data and conversation stories
+│   ├── nlu.yml
+│   └── stories.yml
+│
+├── tests/                  # Testing files
+│
+├── config.yml              # NLU pipeline configuration
+├── domain.yml              # Intents, responses, and actions
+├── endpoints.yml           # Action server configuration
+├── index.html              # Web chatbot interface
+├── requirements.txt        # Python dependencies
+├── Dockerfile              # Docker deployment configuration
+└── README.md
 ```
 
-This will install the bot and all of its requirements.
-Note that this bot should be used with python 3.6 or 3.7.
+---
 
+## Installation
 
-## 🤖 To run Sara:
+Clone the repository:
 
-Use `rasa train` to train a model (this will take a significant amount of memory to train,
-if you want to train it faster, try the training command with
-`--augmentation 0`).
-
-Then, to run, first set up your action server in one terminal window:
 ```bash
-rasa run actions --actions actions.actions
+git clone https://github.com/Paranjay33/Quotespark2.git
+cd Quotespark2
 ```
 
-There are some custom actions that require connections to external services,
-specifically `SubscribeNewsletterForm` and `SalesForm`. For these
-to run you would need to have your own MailChimp newsletter and a Google sheet
-to connect to. See the [development](#development) section for instructions on providing
-credentials for external services.
-
-In another window, run the bot:
-```bash
-docker run -p 8000:8000 rasa/duckling
-rasa shell --debug
-```
-
-Note that `--debug` mode will produce a lot of output meant to help you understand how the bot is working 
-under the hood. To simply talk to the bot, you can remove this flag.
-
-If you would like to run Sara on your website, follow the instructions
-[here](https://github.com/botfront/rasa-webchat) to place the chat widget on
-your website.
-
-## To test Sara:
-
-After doing a `rasa train`, run the command:
+Create a virtual environment:
 
 ```bash
-rasa test nlu -u test/test_data.json --model models
-rasa test core --stories test/test_stories.md
+python -m venv venv
 ```
 
-## 👩‍💻 Overview of the files
+Activate the environment:
 
-`data/core/` - contains stories 
+Windows
 
-`data/nlu` - contains NLU training data
-
-`actions` - contains custom action code
-
-`domain.yml` - the domain file, including bot response templates
-
-`config.yml` - training configurations for the NLU pipeline and policy ensemble
-
-
-## Development
-
-To install requirements for development, run:
-
-```sh
-make install-dev
+```bash
+venv\Scripts\activate
 ```
 
-To run custom actions locally, put a file called .env in the root of your local directory with values
-for the following environment variables. Most actions will work without them, but if you are working on actions
-connecting to external APIs you will need credentials.
+Linux / Mac
 
-
-```
-GDRIVE_CREDENTIALS=#json access key for Google Drive API for action_submit_sales_form
-MAILCHIMP_LIST=#id of mailchimp list for action_submit_subscribe_newsletter_form
-MAILCHIMP_API_KEY=#api key for mailchimp
-ALGOLIA_APP_ID=#algolia app ID for action_docs_search 
-ALGOLIA_SEARCH_KEY=#algolia search key
-ALGOLIA_DOCS_INDEX=#algolia search index
-RASA_X_HOST=#Rasa X domain e.g. localhost:5002
-RASA_X_PASSWORD=#password for authenticating into Rasa X
-RASA_X_USERNAME=#username for authenticating into Rasa X
-RASA_X_HOST_SCHEMA=#Rasa X address schema (http/https)
+```bash
+source venv/bin/activate
 ```
 
-To run unit tests for custom actions:
+Install dependencies:
 
-```
-make test-actions
-```
-
-To ensure proper database cleanup during testing, you will need to include a connection URL for your tracker store database in your .env file e.g.
-```
-TRACKER_DB_URL=postgresql:///tracker
-```
-This is not necessary for running the actions.
-
-## ⚫️ Code Style
-
-To ensure a standardized code style we use the formatter [black](https://github.com/ambv/black).
-
-If you want to automatically format your code on every commit, you can use [pre-commit](https://pre-commit.com/).
-Just install it via `pip install pre-commit` and execute `pre-commit install` in the root folder.
-This will add a hook to the repository, which reformats files on every commit.
-
-To reformat files manuallly execute
-```
-make formatter
+```bash
+pip install -r requirements.txt
 ```
 
-## :gift: License
-Licensed under the GNU General Public License v3. Copyright 2018 Rasa Technologies
-GmbH. [Copy of the license](https://github.com/RasaHQ/rasa-demo/blob/main/LICENSE).
-Licensees may convey the work under this license. There is no warranty for the work.
+---
+
+## Training the Chatbot
+
+Train the Rasa model using:
+
+```bash
+rasa train
+```
+
+---
+
+## Running the Chatbot
+
+Start the **action server**:
+
+```bash
+rasa run actions
+```
+
+Run the chatbot:
+
+```bash
+rasa shell
+```
+
+---
+
+## Running the Web Interface
+
+Start the Rasa API server:
+
+```bash
+rasa run --enable-api
+```
+
+Open **index.html** in your browser to interact with the chatbot.
+
+---
+
+## Example Interaction
+
+User:
+
+```
+hello
+```
+
+Bot:
+
+```
+Heyy!!! I am QuoteSpark ✨
+```
+
+User:
+
+```
+give me a quote
+```
+
+Bot:
+
+```
+Believe you can and you're halfway there.
+```
+
+---
+
+## Future Improvements
+
+Possible improvements for this project include:
+
+- Adding **sentiment analysis** to detect user emotions
+- Expanding the **quote dataset**
+- Implementing **personalized quote recommendations**
+- Deploying the chatbot on **cloud platforms**
+- Creating a **mobile-friendly interface**
+
+---
+
+## Author
+
+**Paranjay Singh Jamwal**  
+B.Tech – Artificial Intelligence and Data Science  
+Amrita Vishwa Vidyapeetham
